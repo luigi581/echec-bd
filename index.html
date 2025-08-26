@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Échecs BD : Apprends avec les Super-Héros !</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive;
+            background-color: #ffeb3b; /* Jaune vif comme une BD */
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #f44336; /* Rouge BD */
+            font-size: 3em;
+            text-shadow: 2px 2px #fff;
+        }
+        .bubble {
+            position: relative;
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 20px;
+            padding: 15px;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.2);
+        }
+        .bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50px;
+            border: 10px solid transparent;
+            border-top-color: #fff;
+        }
+        #board {
+            display: grid;
+            grid-template-columns: repeat(8, 50px);
+            grid-template-rows: repeat(8, 50px);
+            margin: 20px auto;
+            border: 2px solid #000;
+            width: 400px;
+            height: 400px;
+            background: repeating-linear-gradient(45deg, #fff, #fff 25px, #ccc 25px, #ccc 50px);
+        }
+        .square {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            cursor: pointer;
+        }
+        .piece {
+            animation: bounce 1s infinite alternate; /* Animation ludique : saut */
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+        .success { animation: spin 1s; color: green; }
+        .error { animation: shake 0.5s; color: red; }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+        button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #388e3c;
+        }
+    </style>
+</head>
+<body>
+    <h1>Échecs BD : Les Super-Héros de l'Échiquier !</h1>
+    <div class="bubble">
+        <p>Salut, petit aventurier ! Je suis Grok, ton guide BD. Apprenons les échecs comme dans une bande dessinée. Choisis une leçon ou un exercice !</p>
+    </div>
+
+    <button onclick="showLesson('roi')">Le Roi Clown 👑</button>
+    <button onclick="showLesson('reine')">La Reine Super-Héroïne 🦸‍♀️</button>
+    <button onclick="showLesson('tour')">La Tour Robot 🤖</button>
+    <button onclick="showLesson('fou')">Le Fou Magicien 🧙</button>
+    <button onclick="showLesson('cavalier')">Le Cavalier Chevalier 🐴</button>
+    <button onclick="showLesson('pion')">Le Pion Explorateur 🕵️</button>
+    <button onclick="startExercise()">Exercice Ludique ! 🎉</button>
+
+    <div id="content" class="bubble" style="display:none;"></div>
+    <div id="board" style="display:none;"></div>
+
+    <script>
+        const pieces = {
+            roi: { emoji: '👑', move: 'Le Roi Clown se déplace d\'une case dans n\'importe quelle direction. Il est le chef, protège-le !' },
+            reine: { emoji: '🦸‍♀️', move: 'La Reine Super-Héroïne va partout : en ligne droite ou en diagonale, autant de cases qu\'elle veut !' },
+            tour: { emoji: '🤖', move: 'La Tour Robot avance en ligne droite, horizontal ou vertical, comme un laser !' },
+            fou: { emoji: '🧙', move: 'Le Fou Magicien glisse en diagonale, comme un sortilège !' },
+            cavalier: { emoji: '🐴', move: 'Le Cavalier Chevalier saute en L : 2 cases + 1 case. Il passe par-dessus les autres !' },
+            pion: { emoji: '🕵️', move: 'Le Pion Explorateur avance d\'une case en avant (2 au début). Il capture en diagonale !' }
+        };
+
+        function showLesson(piece) {
+            const content = document.getElementById('content');
+            content.style.display = 'block';
+            content.innerHTML = `<h2>${pieces[piece].emoji} ${piece.charAt(0).toUpperCase() + piece.slice(1)}</h2>
+                                 <p>${pieces[piece].move}</p>
+                                 <p>Animation : Regarde-le sauter ! <span class="piece">${pieces[piece].emoji}</span></p>`;
+            document.getElementById('board').style.display = 'none';
+        }
+
+        let selectedPiece = null;
+        let exerciseType = '';
+
+        function startExercise() {
+            const content = document.getElementById('content');
+            content.style.display = 'block';
+            content.innerHTML = '<h2>Exercice : Déplace la pièce correctement !</h2><p>Choisis une pièce et essaie de la déplacer selon ses règles. Si c\'est bon, elle danse ! Sinon, elle tremble !</p>';
+            const board = document.getElementById('board');
+            board.style.display = 'grid';
+            board.innerHTML = '';
+            exerciseType = Object.keys(pieces)[Math.floor(Math.random() * 6)]; // Pièce aléatoire
+            for (let i = 0; i < 64; i++) {
+                const square = document.createElement('div');
+                square.className = 'square';
+                square.dataset.row = Math.floor(i / 8);
+                square.dataset.col = i % 8;
+                if (i === 32) { // Centre du board
+                    square.innerHTML = `<span class="piece">${pieces[exerciseType].emoji}</span>`;
+                }
+                square.addEventListener('click', handleMove);
+                board.appendChild(square);
+            }
+        }
+
+        function handleMove(event) {
+            const square = event.target.closest('.square');
+            if (!square) return;
+            if (selectedPiece) {
+                // Vérifier si le mouvement est valide (simplifié pour enfants)
+                const fromRow = parseInt(selectedPiece.dataset.row);
+                const fromCol = parseInt(selectedPiece.dataset.col);
+                const toRow = parseInt(square.dataset.row);
+                const toCol = parseInt(square.dataset.col);
+                let valid = false;
+                switch (exerciseType) {
+                    case 'roi': valid = Math.abs(toRow - fromRow) <= 1 && Math.abs(toCol - fromCol) <= 1 && (toRow !== fromRow || toCol !== fromCol); break;
+                    case 'reine': valid = (toRow === fromRow || toCol === fromCol || Math.abs(toRow - fromRow) === Math.abs(toCol - fromCol)); break;
+                    case 'tour': valid = (toRow === fromRow || toCol === fromCol); break;
+                    case 'fou': valid = Math.abs(toRow - fromRow) === Math.abs(toCol - fromCol); break;
+                    case 'cavalier': valid = (Math.abs(toRow - fromRow) === 2 && Math.abs(toCol - fromCol) === 1) || (Math.abs(toRow - fromRow) === 1 && Math.abs(toCol - fromCol) === 2); break;
+                    case 'pion': valid = toCol === fromCol && toRow === fromRow - 1; break; // Simplifié : avance d'1 vers le haut
+                }
+                if (valid && !square.innerHTML) {
+                    square.innerHTML = selectedPiece.innerHTML;
+                    square.querySelector('.piece').classList.add('success');
+                    selectedPiece.innerHTML = '';
+                    alert('Super ! Bonne réponse ! 🎉');
+                } else {
+                    selectedPiece.querySelector('.piece').classList.add('error');
+                    setTimeout(() => selectedPiece.querySelector('.piece').classList.remove('error'), 500);
+                    alert('Oups ! Essaie encore. 😅');
+                }
+                selectedPiece = null;
+            } else if (square.innerHTML) {
+                selectedPiece = square;
+            }
+        }
+    </script>
+</body>
+</html>
